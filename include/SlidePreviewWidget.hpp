@@ -29,6 +29,7 @@
 #include <QWidget>
 
 class SlideDeck;
+struct SlideLink;
 
 /**
  * @brief Muestra la diapositiva que está a una distancia fija de la actual, con un título encima.
@@ -69,6 +70,20 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
     /**
+     * @brief Cambia el cursor a una mano sobre un enlace.
+     *
+     * @param event Evento del ratón.
+     */
+    void mouseMoveEvent(QMouseEvent *event) override;
+
+    /**
+     * @brief Activa el enlace de la diapositiva bajo el puntero.
+     *
+     * @param event Evento del ratón.
+     */
+    void mousePressEvent(QMouseEvent *event) override;
+
+    /**
      * @brief Vuelve a dibujar la diapositiva al nuevo tamaño.
      *
      * @param event Evento de cambio de tamaño.
@@ -80,6 +95,21 @@ private:
     SlideDeck *deck_; ///< Presentación de la que se toman las diapositivas.
     QImage image_;    ///< Diapositiva dibujada; nula si no hay ninguna que mostrar.
     int offset_;      ///< Desfase respecto de la diapositiva actual.
+
+    /**
+     * @brief Enlace de la diapositiva actual bajo un punto.
+     *
+     * @param point Punto, en coordenadas del widget.
+     * @return El enlace, o nullptr si no hay ninguno o esta vista no muestra la diapositiva actual.
+     */
+    const SlideLink *linkAt(const QPointF &point) const;
+
+    /**
+     * @brief Rectángulo donde se dibuja la diapositiva.
+     *
+     * @return El rectángulo, en coordenadas del widget; vacío si no hay diapositiva.
+     */
+    QRectF imageRect() const;
 
     /**
      * @brief Área bajo el título donde se dibuja la diapositiva.

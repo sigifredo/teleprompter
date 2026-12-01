@@ -3,8 +3,10 @@
 // own
 #include <SlidePreviewWidget.hpp>
 #include <SlideDeck.hpp>
+#include <Theme.hpp>
 
 // qt
+#include <QMouseEvent>
 #include <QPainter>
 
 namespace
@@ -20,8 +22,10 @@ SlidePreviewWidget::SlidePreviewWidget(SlideDeck *deck, int offset, const QStrin
     : QWidget(parent), caption_(caption), deck_(deck), offset_(offset)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    setMouseTracking(true);
 
     connect(deck_, &SlideDeck::currentChanged, this, &SlidePreviewWidget::deckCurrentChanged);
+    connect(deck_, &SlideDeck::focusedLinkChanged, this, qOverload<>(&SlidePreviewWidget::update));
 }
 
 QSize SlidePreviewWidget::minimumSizeHint() const
@@ -52,12 +56,58 @@ void SlidePreviewWidget::paintEvent(QPaintEvent *)
         return;
     }
 
-    const QSizeF logical = QSizeF(image_.size()) / image_.devicePixelRatio();
-    const QPointF topLeft(area.x() + (area.width() - logical.width()) / 2, area.y() + (area.height() - logical.height()) / 2);
+    const QRectF imageArea = imageRect();
 
-    painter.drawImage(topLeft, image_);
+    painter.drawImage(imageArea.topLeft(), image_);
     painter.setPen(palette().color(QPalette::Mid));
-    painter.drawRect(QRectF(topLeft, logical).adjusted(-0.5, -0.5, 0.5, 0.5));
+    painter.drawRect(imageArea.adjusted(-0.5, -0.5, 0.5, 0.5));
+
+    const int focused = deck_->focusedLink();
+
+    if (offset_ == 0 && focused >= 0 && focused < deck_->links().size())
+    {
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(Theme::instance().color("accent"), 2));
+        painter.drawRoundedRect(mapLinkRect(deck_->links().at(focused).rect, imageArea).adjusted(-2, -2, 2, 2), 3, 3);
+    }
+}
+
+void SlidePreviewWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    setCursor(linkAt(event->position()) != nullptr ? Qt::PointingHandCursor : Qt::ArrowCursor);
+}
+
+void SlidePreviewWidget::mousePressEvent(QMouseEvent *event)
+{
+    if (const SlideLink *link = linkAt(event->position()))
+        deck_->activateLink(*link);
+}
+
+const SlideLink *SlidePreviewWidget::linkAt(const QPointF &point) const
+{
+    if (offset_ != 0 || image_.isNull())
+        return nullptr;
+
+    const QRectF imageArea = imageRect();
+
+    for (const SlideLink &link : deck_->links())
+    {
+        if (mapLinkRect(link.rect, imageArea).contains(point))
+            return &link;
+    }
+
+    return nullptr;
+}
+
+QRectF SlidePreviewWidget::imageRect() const
+{
+    if (image_.isNull())
+        return {};
+
+    const QRect area = slideArea();
+    const QSizeF logical = QSizeF(image_.size()) / image_.devicePixelRatio();
+
+    return QRectF(QPointF(area.x() + (area.width() - logical.width()) / 2, area.y() + (area.height() - logical.height()) / 2), logical);
 }
 
 void SlidePreviewWidget::resizeEvent(QResizeEvent *)

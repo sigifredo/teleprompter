@@ -26,6 +26,7 @@
 
 // qt
 #include <QMainWindow>
+#include <QUrl>
 
 class BionicWidget;
 class ChronometerWidget;
@@ -36,6 +37,7 @@ class QLabel;
 class QPushButton;
 class SlideDeck;
 class SlideStripWidget;
+class WebViewerWidget;
 
 /**
  * @brief Ventana principal: el panel del presentador.
@@ -148,6 +150,7 @@ private:
     SlideStripWidget *slideStrip_;               ///< Tira de miniaturas.
     bool startTimerOnPresent_ = false;           ///< El cronómetro arranca al iniciar la presentación.
     bool vimKeys_ = false;                       ///< Teclas de vim en lugar de WASD.
+    WebViewerWidget *web_;                       ///< Visor de páginas web sobre el guion y las vistas previas; sin presentación en marcha.
 
     /**
      * @brief Atiende las teclas del guion: desplazamiento, tamaño de letra, configuración y ayuda.
@@ -189,6 +192,13 @@ private:
     int translateKey(int key) const;
 
 private slots:
+    /**
+     * @brief Abre una página web dentro de la aplicación: sobre la presentación si está en marcha y, si no, sobre el cuerpo de esta ventana.
+     *
+     * @param url Página que se abre.
+     */
+    void openWebPage(const QUrl &url);
+
     /**
      * @brief Abre el panel de configuración, que aplica cada cambio al instante.
      */

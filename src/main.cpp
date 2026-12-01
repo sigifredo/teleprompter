@@ -73,6 +73,9 @@ namespace
 
 int main(int argc, char **argv)
 {
+    // Qt WebEngine (páginas web de los enlaces) exige compartir los contextos de OpenGL.
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+
     QApplication app(argc, argv);
 
     QCoreApplication::setOrganizationName("sigifredo");

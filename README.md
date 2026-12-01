@@ -19,6 +19,8 @@ El guion se abre con "Open script..." (archivos `.md` o `.txt`; el Markdown cons
 
 La ventana principal es el panel del presentador: a la izquierda el guion, a la derecha la diapositiva actual y la siguiente, y abajo la tira de miniaturas. Con "Present (F5)" se abre una segunda ventana con la diapositiva actual: a pantalla completa en el segundo monitor si existe, o maximizada si solo hay una pantalla. Mientras dura la presentación, la ventana principal no se mantiene encima de las demás. El guion y las diapositivas son independientes: las teclas de dirección horizontales cambian de diapositiva y las verticales mueven el guion.
 
+Los enlaces del PDF funcionan en la presentación y en la diapositiva actual del panel: se abren con un clic o se eligen con `Tab` y `Shift+Tab` y se abren con `Enter`. Un enlace a otra diapositiva la muestra; un enlace web se abre dentro de la aplicación, sobre la presentación si está en marcha y, si no, sobre el guion y las vistas previas, con botones de atrás y adelante y una `✕` para cerrarlo. En la presentación el cursor aparece mientras la página está abierta. Los demás enlaces, como `mailto:`, se ignoran.
+
 El botón "Settings" de la barra de estado (o `Ctrl+,`) abre el panel de configuración, donde los cambios se aplican al instante: el tema (oscuro por defecto, claro o automático según el sistema), mantener la ventana encima de las demás (activado por defecto), mostrar la franja de lectura (desactivada por defecto) y su posición, el ancho de la columna, la lectura biónica (activada por defecto), si el cronómetro arranca al presentar (desactivado por defecto) y las teclas de vim en lugar de WASD (desactivado por defecto).
 
 La configuración se guarda con `QSettings` (en Linux, en `~/.config/sigifredo/teleprompter.conf`; en macOS, en `~/Library/Preferences/`) al cerrar la ventana; el tema se guarda en cuanto se cambia.
@@ -34,9 +36,11 @@ La configuración se guarda con `QSettings` (en Linux, en `~/.config/sigifredo/t
 | `PgUp` / `PgDn`      | Subir y bajar una página                  |
 | `Home`, `End`        | Inicio y final del guion                  |
 | `Ctrl++` / `Ctrl+-`  | Letra más grande o más pequeña            |
+| `Tab` / `Shift+Tab`  | Elegir un enlace de la diapositiva        |
+| `Enter`              | Abrir el enlace elegido                   |
 | `F5`                 | Iniciar la presentación                   |
 | `b`                  | Pantalla en negro durante la presentación |
-| `Esc` / `q`          | Salir de la presentación                  |
+| `Esc` / `q`          | Cerrar la página web o salir de la presentación |
 | `Ctrl+,`             | Abrir el panel de configuración           |
 | `?`                  | Mostrar la ayuda de atajos                |
 
@@ -46,7 +50,7 @@ Con las teclas de vim activadas en el panel de configuración, `h`, `j`, `k` y `
 
 En macOS, `Ctrl` se corresponde con la tecla Command (`Command++`, `Command+-` y `Command+,`). Con Homebrew: `brew install cmake qt` y `-DCMAKE_PREFIX_PATH=$(brew --prefix qt)` al configurar.
 
-Requiere CMake 3.20 o superior, un compilador con C++23 y Qt 6 con los módulos Widgets, Pdf y Svg (en Debian: `qt6-base-dev`, `qt6-pdf-dev` y `qt6-svg-dev`).
+Requiere CMake 3.20 o superior, un compilador con C++23 y Qt 6 con los módulos Widgets, Pdf, Svg y WebEngineWidgets (en Debian: `qt6-base-dev`, `qt6-pdf-dev`, `qt6-svg-dev` y `qt6-webengine-dev`).
 
 ```
 cmake -S . -B build

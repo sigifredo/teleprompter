@@ -26,8 +26,30 @@
 
 // qt
 #include <QImage>
+#include <QList>
 #include <QObject>
 #include <QPdfDocument>
+#include <QRectF>
+#include <QUrl>
+
+/**
+ * @brief Enlace de una diapositiva: una zona de la página que lleva a una URL o a otra diapositiva.
+ */
+struct SlideLink
+{
+    QRectF rect; ///< Zona del enlace, normalizada (de 0 a 1) respecto de la página.
+    QUrl url;    ///< URL de destino; vacía si el enlace es interno.
+    int page;    ///< Diapositiva de destino, desde 0; -1 si el enlace es una URL.
+};
+
+/**
+ * @brief Lleva una zona normalizada de la página al rectángulo donde se dibuja la imagen.
+ *
+ * @param normalized Zona normalizada, de 0 a 1.
+ * @param imageRect Rectángulo donde se dibuja la diapositiva.
+ * @return La zona en las coordenadas del widget.
+ */
+QRectF mapLinkRect(const QRectF &normalized, const QRectF &imageRect);
 
 /**
  * @brief Presentación en PDF y diapositiva actual.
@@ -78,7 +100,47 @@ public:
      */
     QImage render(int index, const QSize &size) const;
 
+    /**
+     * @brief Enlaces de la diapositiva actual.
+     *
+     * @return Los enlaces, en el orden de lectura de la página.
+     */
+    const QList<SlideLink> &links() const;
+
+    /**
+     * @brief Índice del enlace seleccionado con el teclado entre los de la diapositiva actual.
+     *
+     * @return El índice, o -1 si no hay ninguno seleccionado.
+     */
+    int focusedLink() const;
+
 public slots:
+    /**
+     * @brief Activa un enlace: va a su diapositiva o, si es una URL web, emite urlRequested().
+     *
+     * Los demás esquemas (`mailto:`, `file:`...) se ignoran con un aviso en el registro.
+     *
+     * @param link Enlace de la diapositiva actual.
+     */
+    void activateLink(const SlideLink &link);
+
+    /**
+     * @brief Activa el enlace seleccionado; no hace nada si no hay ninguno.
+     */
+    void activateFocusedLink();
+
+    /**
+     * @brief Quita la selección del enlace.
+     */
+    void clearLinkFocus();
+
+    /**
+     * @brief Selecciona el enlace siguiente o el anterior, de forma cíclica.
+     *
+     * @param backwards Va hacia atrás.
+     */
+    void focusNextLink(bool backwards);
+
     /**
      * @brief Pasa a la diapositiva siguiente; no hace nada en la última.
      */
@@ -98,6 +160,20 @@ public slots:
 
 signals:
     /**
+     * @brief Se emite cuando cambia el enlace seleccionado.
+     *
+     * @param index Índice del enlace seleccionado, o -1 si no hay ninguno.
+     */
+    void focusedLinkChanged(int index);
+
+    /**
+     * @brief Se emite al activar un enlace a una página web.
+     *
+     * @param url URL `http` o `https` que se debe abrir.
+     */
+    void urlRequested(const QUrl &url);
+
+    /**
      * @brief Se emite cuando cambia la diapositiva actual y al abrir un PDF.
      *
      * @param index Índice de la diapositiva actual.
@@ -105,8 +181,23 @@ signals:
     void currentChanged(int index);
 
 private:
-    int current_ = 0;        ///< Índice de la diapositiva actual.
-    QPdfDocument *document_; ///< Documento PDF.
+    int current_ = 0;           ///< Índice de la diapositiva actual.
+    QPdfDocument *document_;    ///< Documento PDF.
+    int focusedLink_ = -1;      ///< Índice del enlace seleccionado; -1 si no hay ninguno.
+    QList<SlideLink> links_;    ///< Enlaces de la diapositiva actual.
+
+    /**
+     * @brief Lee los enlaces de una diapositiva.
+     *
+     * @param index Índice de la diapositiva, desde 0.
+     * @return Los enlaces ordenados de arriba abajo y de izquierda a derecha.
+     */
+    QList<SlideLink> readLinks(int index) const;
+
+    /**
+     * @brief Vuelve a leer los enlaces de la diapositiva actual y quita la selección.
+     */
+    void refreshLinks();
 };
 
 #endif

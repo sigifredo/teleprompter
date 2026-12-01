@@ -26,9 +26,11 @@
 
 // qt
 #include <QImage>
+#include <QUrl>
 #include <QWidget>
 
 class SlideDeck;
+class WebViewerWidget;
 
 /**
  * @brief Ventana de presentación: la diapositiva actual, centrada sobre fondo negro y sin cursor.
@@ -48,7 +50,33 @@ public:
      */
     explicit PresentationWindow(SlideDeck *deck, QWidget *parent = nullptr);
 
+    /**
+     * @brief Indica si hay una página web a la vista.
+     *
+     * @return true si el visor web está abierto.
+     */
+    bool isWebPageOpen() const;
+
+    /**
+     * @brief Indica si el teclado está dentro de la página web.
+     *
+     * @return true si el foco está en la página.
+     */
+    bool hasWebFocus() const;
+
 public slots:
+    /**
+     * @brief Cierra la página web, si hay una, y vuelve a ocultar el cursor.
+     */
+    void closeWebPage();
+
+    /**
+     * @brief Abre una página web sobre la diapositiva y muestra el cursor.
+     *
+     * @param url Página que se abre.
+     */
+    void showWebPage(const QUrl &url);
+
     /**
      * @brief Alterna entre la diapositiva y la pantalla en negro.
      */
@@ -61,6 +89,13 @@ signals:
     void closed();
 
 protected:
+    /**
+     * @brief Prepara el visor web para que abrir un enlace no recree la ventana.
+     *
+     * @param event Evento de mostrado.
+     */
+    void showEvent(QShowEvent *event) override;
+
     /**
      * @brief Acepta el cierre y emite closed().
      *
@@ -76,6 +111,13 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
     /**
+     * @brief Activa el enlace de la diapositiva bajo el puntero.
+     *
+     * @param event Evento del ratón.
+     */
+    void mousePressEvent(QMouseEvent *event) override;
+
+    /**
      * @brief Vuelve a dibujar la diapositiva al nuevo tamaño de la ventana.
      *
      * @param event Evento de cambio de tamaño.
@@ -86,6 +128,14 @@ private:
     bool blackout_ = false; ///< La pantalla en negro está activada.
     SlideDeck *deck_;       ///< Presentación de la que se toma la diapositiva.
     QImage slide_;          ///< Diapositiva actual, dibujada al tamaño de la ventana.
+    WebViewerWidget *web_;  ///< Visor de las páginas web de los enlaces.
+
+    /**
+     * @brief Rectángulo donde se dibuja la diapositiva.
+     *
+     * @return El rectángulo, en coordenadas de la ventana.
+     */
+    QRectF imageRect() const;
 
     /**
      * @brief Dibuja la diapositiva actual al tamaño de la ventana, con la densidad de píxeles de la pantalla, y repinta.
