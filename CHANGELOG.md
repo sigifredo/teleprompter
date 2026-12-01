@@ -4,7 +4,7 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 
 El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.1.0] - 2026-11-30
 
 ### Añadido
 
@@ -14,6 +14,10 @@ El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.c
 ### Cambiado
 
 - **build**: Qt WebEngineWidgets pasa a ser una dependencia obligatoria (`qt6-webengine-dev` en Debian).
+
+### Corregido
+
+- **visor web**: abrir el primer enlace ya no recrea la ventana de la presentación, que hacía perder la ventana compartida en una videollamada. El visor se prepara al abrir la presentación.
 
 ## [1.0.0] - 2026-11-27
 
