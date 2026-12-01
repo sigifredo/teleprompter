@@ -4,6 +4,17 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 
 El formato sigue las convenciones de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Añadido
+
+- **enlaces**: los enlaces del PDF funcionan en la presentación y en la diapositiva actual del panel. Se abren con un clic o se eligen con `Tab`/`Shift+Tab` y se abren con `Enter`; el elegido se resalta. Los internos cambian de diapositiva y los `mailto:` y demás esquemas se ignoran.
+- **visor web**: los enlaces `http` y `https` se abren dentro de la aplicación (`WebViewerWidget`, con Qt WebEngine), sobre la presentación si está en marcha y, si no, sobre el guion. Tiene botones de atrás, adelante y cierre, `Esc`/`q` lo cierran y, en la presentación, el cursor se muestra mientras está abierto.
+
+### Cambiado
+
+- **build**: Qt WebEngineWidgets pasa a ser una dependencia obligatoria (`qt6-webengine-dev` en Debian).
+
 ## [1.0.0] - 2026-11-27
 
 ### Añadido
