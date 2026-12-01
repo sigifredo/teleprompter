@@ -13,6 +13,7 @@
 #include <SlideStripWidget.hpp>
 #include <Theme.hpp>
 #include <VersionWidget.hpp>
+#include <WebViewerWidget.hpp>
 
 // qt
 #include <QApplication>
@@ -105,6 +106,9 @@ MainWindow::MainWindow(QWidget *parent)
     bodyLayout->addWidget(bionicWidget_, ScriptStretch);
     bodyLayout->addLayout(previewLayout, PreviewStretch);
 
+    // Las páginas web de los enlaces cubren el cuerpo mientras no hay presentación.
+    web_ = new WebViewerWidget(body);
+
     presentButton_->setProperty("variant", "primary");
     presentButton_->setEnabled(false);
     presentButton_->setToolTip(tr("Start the presentation (F5)"));
@@ -141,6 +145,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(slidesFileWidget_, &FileWidget::fileSelected, this, &MainWindow::openSlides);
     connect(fontBar_, &FontBarWidget::changeFontSize, bionicWidget_, &BionicWidget::setFontSize);
     connect(deck_, &SlideDeck::currentChanged, this, &MainWindow::updateSlideCounter);
+    connect(deck_, &SlideDeck::urlRequested, this, &MainWindow::openWebPage);
+    connect(web_, &WebViewerWidget::closed, bionicWidget_, qOverload<>(&BionicWidget::setFocus));
     connect(presentButton_, &QPushButton::clicked, this, &MainWindow::startPresentation);
     connect(settingsButton, &QPushButton::clicked, this, &MainWindow::openSettings);
     connect(helpButton, &QPushButton::clicked, this, &MainWindow::showHelp);
@@ -216,6 +222,8 @@ void MainWindow::startPresentation()
 {
     if (presentation_ != nullptr || deck_->count() == 0)
         return;
+
+    web_->close();
 
     // Con una sola pantalla, esta ventana no puede quedar por encima de la presentación.
     setWindowFlag(Qt::WindowStaysOnTopHint, false);
@@ -322,6 +330,39 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)
     if (modifiers == Qt::NoModifier)
         key = translateKey(key);
 
+    // Con una página web a la vista, Esc y q la cierran y el resto de teclas es de la página.
+    const bool webOpen = presentation_ != nullptr ? presentation_->isWebPageOpen() : web_->isVisible();
+
+    if (webOpen)
+    {
+        const bool webFocus = presentation_ != nullptr ? presentation_->hasWebFocus() : web_->hasWebFocus();
+
+        if (modifiers == Qt::NoModifier && (key == Qt::Key_Escape || (key == Qt::Key_Q && !webFocus)))
+        {
+            if (presentation_ != nullptr)
+                presentation_->closeWebPage();
+            else
+                web_->close();
+
+            return true;
+        }
+
+        return QMainWindow::eventFilter(object, event);
+    }
+
+    // Tab y Shift+Tab recorren los enlaces de la diapositiva; sin enlaces siguen moviendo el foco entre los botones.
+    if ((key == Qt::Key_Tab || key == Qt::Key_Backtab) && (modifiers == Qt::NoModifier || modifiers == Qt::ShiftModifier) && !deck_->links().isEmpty())
+    {
+        deck_->focusNextLink(key == Qt::Key_Backtab || modifiers == Qt::ShiftModifier);
+        return true;
+    }
+
+    if (key == Qt::Key_Escape && modifiers == Qt::NoModifier && deck_->focusedLink() >= 0)
+    {
+        deck_->clearLinkFocus();
+        return true;
+    }
+
     if ((key == Qt::Key_Escape || key == Qt::Key_Q) && modifiers == Qt::NoModifier && goToBuffer_.isEmpty() && presentation_ != nullptr)
     {
         stopPresentation();
@@ -426,6 +467,12 @@ bool MainWindow::handleSlideKey(int key, bool plain)
         deck_->setCurrent(goToBuffer_.toInt() - 1);
         goToBuffer_.clear();
         statusBar()->clearMessage();
+        return true;
+    }
+
+    if ((key == Qt::Key_Return || key == Qt::Key_Enter) && deck_->focusedLink() >= 0)
+    {
+        deck_->activateFocusedLink();
         return true;
     }
 
@@ -564,6 +611,14 @@ void MainWindow::openSettings()
     dialog.exec();
 }
 
+void MainWindow::openWebPage(const QUrl &url)
+{
+    if (presentation_ != nullptr)
+        presentation_->showWebPage(url);
+    else
+        web_->open(url);
+}
+
 void MainWindow::setAlwaysOnTop(bool enabled)
 {
     alwaysOnTop_ = enabled;
@@ -606,9 +661,11 @@ void MainWindow::showHelp()
                    row(edges, tr("Top / bottom of the script")) +
                    row(shortcutText(Qt::Key_Plus) + " / " + shortcutText(Qt::Key_Minus), tr("Bigger / smaller font")) +
                    row(shortcutText(Qt::Key_Comma), tr("Open the settings")) +
+                   row("Tab / Shift+Tab", tr("Select a link on the slide")) +
+                   row("Enter", tr("Open the selected link")) +
                    row("F5", tr("Start the presentation")) +
                    row("b", tr("Black out the presentation")) +
-                   row("Esc / q", tr("End the presentation")) +
+                   row("Esc / q", tr("Close the web page / end the presentation")) +
                    "</table>");
 
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);

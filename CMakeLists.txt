@@ -19,6 +19,7 @@ set(HDRS
     include/SlideStripWidget.hpp
     include/Theme.hpp
     include/VersionWidget.hpp
+    include/WebViewerWidget.hpp
 )
 
 set(SRCS
@@ -36,6 +37,7 @@ set(SRCS
     src/SlideStripWidget.cpp
     src/Theme.cpp
     src/VersionWidget.cpp
+    src/WebViewerWidget.cpp
 )
 
 qt_add_executable(teleprompter
@@ -50,7 +52,7 @@ target_include_directories(teleprompter PRIVATE
     ${PROJECT_BINARY_DIR}/include
 )
 
-target_link_libraries(teleprompter PRIVATE Qt6::Widgets Qt6::Pdf Qt6::Svg)
+target_link_libraries(teleprompter PRIVATE Qt6::Widgets Qt6::Pdf Qt6::Svg Qt6::WebEngineWidgets)
 
 # Los tokens son la fuente única de los colores: se leen de design/ y viajan como recurso.
 # Los iconos SVG de la hoja de estilos exigen el plugin de imágenes SVG de Qt (Qt6::Svg).
