@@ -56,6 +56,20 @@ public:
      */
     bool hasWebFocus() const;
 
+    /**
+     * @brief Indica si el visor está abierto con una página; la preparación de warmUp() no cuenta.
+     *
+     * @return true si el visor está a la vista.
+     */
+    bool isOpen() const;
+
+    /**
+     * @brief Prepara la ventana superior para mostrar páginas sin recrearse después.
+     *
+     * Qt recrea la ventana nativa la primera vez que se muestra una vista web; si ocurre al abrir un enlace, una ventana compartida en una videollamada se pierde. Aquí se muestra el visor un instante, con un píxel, para que ocurra antes.
+     */
+    void warmUp();
+
 public slots:
     /**
      * @brief Cierra el visor y detiene la página; emite closed() si estaba a la vista.
@@ -86,6 +100,7 @@ protected:
     bool eventFilter(QObject *object, QEvent *event) override;
 
 private:
+    bool warmingUp_ = false;     ///< El visor está a la vista solo para preparar la ventana.
     QPushButton *backButton_;    ///< Vuelve a la página anterior.
     QPushButton *forwardButton_; ///< Va a la página siguiente.
     QLabel *titleLabel_;         ///< Título de la página, o su URL mientras no lo tiene.

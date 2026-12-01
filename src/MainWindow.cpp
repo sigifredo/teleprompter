@@ -331,7 +331,7 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)
         key = translateKey(key);
 
     // Con una página web a la vista, Esc y q la cierran y el resto de teclas es de la página.
-    const bool webOpen = presentation_ != nullptr ? presentation_->isWebPageOpen() : web_->isVisible();
+    const bool webOpen = presentation_ != nullptr ? presentation_->isWebPageOpen() : web_->isOpen();
 
     if (webOpen)
     {

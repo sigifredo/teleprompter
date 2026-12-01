@@ -11,6 +11,7 @@
 #include <QCursor>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QTimer>
 
 PresentationWindow::PresentationWindow(SlideDeck *deck, QWidget *parent)
     : QWidget(parent, Qt::Window), deck_(deck)
@@ -30,7 +31,7 @@ PresentationWindow::PresentationWindow(SlideDeck *deck, QWidget *parent)
 
 bool PresentationWindow::isWebPageOpen() const
 {
-    return web_->isVisible();
+    return web_->isOpen();
 }
 
 bool PresentationWindow::hasWebFocus() const
@@ -54,6 +55,12 @@ void PresentationWindow::toggleBlackout()
 {
     blackout_ = !blackout_;
     update();
+}
+
+void PresentationWindow::showEvent(QShowEvent *)
+{
+    // Se hace al abrir la presentación, antes de que se comparta la ventana.
+    QTimer::singleShot(0, web_, &WebViewerWidget::warmUp);
 }
 
 void PresentationWindow::closeEvent(QCloseEvent *event)

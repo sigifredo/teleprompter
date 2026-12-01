@@ -24,12 +24,16 @@
 #include <QEvent>
 #include <QLabel>
 #include <QPushButton>
+#include <QTimer>
 #include <QWebEngineHistory>
 #include <QWebEnginePage>
 #include <QWebEngineView>
 
 namespace
 {
+    // Tiempo que el visor queda a la vista al prepararse, para que Qt termine de recrear la ventana.
+    constexpr int WarmUpMilliseconds = 400;
+
     // La página que pide una ventana nueva (target=_blank, window.open) se abre en el mismo visor.
     class InlineWebView : public QWebEngineView
     {
@@ -106,8 +110,39 @@ bool WebViewerWidget::hasWebFocus() const
     return isVisible() && view_->focusProxy() != nullptr && view_->focusProxy()->hasFocus();
 }
 
+bool WebViewerWidget::isOpen() const
+{
+    return isVisible() && !warmingUp_;
+}
+
+void WebViewerWidget::warmUp()
+{
+    if (isVisible())
+        return;
+
+    warmingUp_ = true;
+    setGeometry(0, 0, 1, 1);
+    view_->load(QUrl(QStringLiteral("about:blank")));
+    show();
+
+    QTimer::singleShot(WarmUpMilliseconds, this, [this]()
+                       {
+                           if (!warmingUp_)
+                               return;
+
+                           warmingUp_ = false;
+                           hide(); });
+}
+
 void WebViewerWidget::close()
 {
+    if (warmingUp_)
+    {
+        warmingUp_ = false;
+        hide();
+        return;
+    }
+
     if (!isVisible())
         return;
 
@@ -119,6 +154,7 @@ void WebViewerWidget::close()
 
 void WebViewerWidget::open(const QUrl &url)
 {
+    warmingUp_ = false;
     setGeometry(parentWidget()->rect());
     titleLabel_->setText(url.toString());
     view_->load(url);
@@ -129,7 +165,7 @@ void WebViewerWidget::open(const QUrl &url)
 
 bool WebViewerWidget::eventFilter(QObject *object, QEvent *event)
 {
-    if (object == parentWidget() && event->type() == QEvent::Resize && isVisible())
+    if (object == parentWidget() && event->type() == QEvent::Resize && isOpen())
         setGeometry(parentWidget()->rect());
 
     return QWidget::eventFilter(object, event);

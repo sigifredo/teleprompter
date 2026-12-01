@@ -90,6 +90,13 @@ signals:
 
 protected:
     /**
+     * @brief Prepara el visor web para que abrir un enlace no recree la ventana.
+     *
+     * @param event Evento de mostrado.
+     */
+    void showEvent(QShowEvent *event) override;
+
+    /**
      * @brief Acepta el cierre y emite closed().
      *
      * @param event Evento de cierre.
